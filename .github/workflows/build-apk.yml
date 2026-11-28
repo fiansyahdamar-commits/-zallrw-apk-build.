@@ -308,6 +308,24 @@ jobs:
               '    if-eqz v2, :cond_d\n',
               1
           )
+          # Override the Material 3 neutral surface base after its tonal blend.
+          # This changes app-wide cards/sheets/surfaces to matte black while preserving
+          # the original layout, navigation, networking and screen behavior.
+          surface_anchor = """    invoke-static {v9, v10, v15, v0, v1}, Lz/jm;->b(JFJ)J
+
+              move-result-wide v9
+          """
+          assert theme.count(surface_anchor) == 1, "Material 3 surface-base anchor not found uniquely"
+          theme = theme.replace(
+              surface_anchor,
+              surface_anchor + "    const-wide v9, 0xff080808L    # DARKVEN matte-black surface base\n",
+              1
+          )
+          outline_anchor = "    const-wide v16, 0xff909090L"
+          assert theme.count(outline_anchor) == 1, "Material 3 neutral outline color not found uniquely"
+          theme = theme.replace(outline_anchor, "    const-wide v16, 0xff8f1520L    # DARKVEN muted-red outline", 1)
+          print("DARKVEN_MATERIAL3_SURFACES=MATTE_BLACK")
+          print("DARKVEN_MATERIAL3_OUTLINE=MUTED_RED")
           theme_file.write_text(theme)
           assert '0xFFD50000 red theme seed' in theme
           print("COMPOSE_BLACK_RED_THEME_PATCH=PASS")
