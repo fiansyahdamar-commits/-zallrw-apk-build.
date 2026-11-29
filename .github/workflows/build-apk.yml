@@ -289,7 +289,7 @@ jobs:
                       continue
                   with Image.open(asset) as original:
                       dimensions = original.size
-                  replacement = im.resize(dimensions, Image.Resampling.LANCZOS)
+                  replacement = im.resize(dimensions, Image.LANCZOS)
                   fmt = "WEBP" if asset.suffix.lower() == ".webp" else "JPEG" if asset.suffix.lower() in (".jpg", ".jpeg") else "PNG"
                   replacement.save(asset, format=fmt)
                   splash_count += 1
