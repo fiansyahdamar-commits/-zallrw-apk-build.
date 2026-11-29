@@ -278,6 +278,22 @@ jobs:
           (adaptive_dir / "ic_launcher_round.xml").write_text(adaptive_xml)
           print("DARKVEN_ADAPTIVE_LAUNCHER_ICON=PASS (old Zall logo reference removed)")
           print("DARKVEN_APP_LABEL=PASS")
+          # Replace explicitly named splash/loading raster assets with DARKVEN artwork.
+          # Leave unrelated application resources and logic untouched.
+          splash_count = 0
+          for folder in (root / "res").glob("drawable*"):
+              for asset in folder.glob("*"):
+                  if asset.suffix.lower() not in (".png", ".webp", ".jpg", ".jpeg"):
+                      continue
+                  if not re.search(r"(splash|loading|launch_screen)", asset.stem, re.I):
+                      continue
+                  with Image.open(asset) as original:
+                      dimensions = original.size
+                  replacement = im.resize(dimensions, Image.Resampling.LANCZOS)
+                  fmt = "WEBP" if asset.suffix.lower() == ".webp" else "JPEG" if asset.suffix.lower() in (".jpg", ".jpeg") else "PNG"
+                  replacement.save(asset, format=fmt)
+                  splash_count += 1
+          print(f"DARKVEN_SPLASH_RASTER_REPLACEMENTS={splash_count}")
           print("DARKVEN_DV_CROWN_LAUNCHER_ICON=PASS")
 
           # Apply the app's own Compose Material 3 theme centrally.
